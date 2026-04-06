@@ -1,13 +1,370 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adopter - 자영업자를 위한 올인원 홍보 마케팅</title>
+  
+  <!-- Fonts: Pretendard -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            background: '#0b1326',
+            primary: '#3B82F6',
+            accent: '#fde400',
+            'surface-variant': '#c2c6d6',
+          }
+        }
+      }
+    }
+  </script>
 
+  <style type="text/css">
+    body {
+      background-color: #0b1326;
+      color: white;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(23, 31, 51, 0.6);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .text-gradient {
+      background: linear-gradient(to right, #3B82F6, #adc6ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .grid-pattern {
+      background-image: radial-gradient(rgba(59, 130, 246, 0.15) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .ambient-glow {
+      filter: blur(120px);
+      opacity: 0.4;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+  </style>
+
+  <!-- React & Libraries -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide-react@latest"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    
+    // Safety check for Framer Motion and Lucide
+    const MotionObj = window.Motion || {};
+    const motion = MotionObj.motion || null;
+    const AnimatePresence = MotionObj.AnimatePresence || React.Fragment;
+    const Lucide = window.LucideReact || {};
+
+    // Safe Component Wrappers
+    const MotionDiv = motion ? motion.div : (props) => <div {...props} />;
+    const MotionSection = motion ? motion.section : (props) => <section {...props} />;
+    const MotionNav = motion ? motion.nav : (props) => <nav {...props} />;
+    const MotionButton = motion ? motion.button : (props) => <button {...props} />;
+
+    // Safe Icon Access
+    const getIcon = (name) => {
+      const Icon = Lucide[name];
+      if (!Icon) return (props) => <div {...props} className={`w-6 h-6 bg-gray-800 rounded ${props.className || ''}`} />;
+      return Icon;
+    };
+
+    const Zap = getIcon('Zap');
+    const MapPin = getIcon('MapPin');
+    const Instagram = getIcon('Instagram');
+    const Rocket = getIcon('Rocket');
+    const Layout = getIcon('Layout');
+    const ArrowRight = getIcon('ArrowRight');
+    const Menu = getIcon('Menu');
+    const X = getIcon('X');
+    const Mail = getIcon('Mail');
+    const Phone = getIcon('Phone');
+    const MessageSquare = getIcon('MessageSquare');
+    const ChevronDown = getIcon('ChevronDown');
+    const Check = getIcon('Check');
+    const Globe = getIcon('Globe');
+    const Linkedin = getIcon('Linkedin');
+    const Facebook = getIcon('Facebook');
+
+    const SERVICES = [
+      {
+        id: "web",
+        title: "홈페이지 제작",
+        desc: "모바일에 최적화된 고성능 랜딩페이지와 브랜드 사이트를 구축합니다.",
+        icon: Layout,
+        tags: ["반응형", "UI/UX", "전환최적화"],
+        color: "from-blue-500/20 to-indigo-500/20"
+      },
+      {
+        id: "place",
+        title: "플레이스 마케팅",
+        desc: "네이버 지도 상위 노출을 통해 오프라인 방문객을 극대화합니다.",
+        icon: MapPin,
+        tags: ["지도노출", "리뷰관리", "예약연동"],
+        color: "from-emerald-500/20 to-teal-500/20"
+      },
+      {
+        id: "sns",
+        title: "SNS 관리대행",
+        desc: "인스타그램, 블로그 등 채널별 맞춤 콘텐츠로 팬덤을 형성합니다.",
+        icon: Instagram,
+        tags: ["콘텐츠기획", "팔로워증대", "광고운영"],
+        color: "from-pink-500/20 to-rose-500/20"
+      },
+      {
+        id: "allinone",
+        title: "올인원 마케팅",
+        desc: "기획부터 실행까지, 사장님은 본업에만 집중하세요. 마케팅은 어답터가 책임집니다.",
+        icon: Rocket,
+        tags: ["통합관리", "매출증대", "브랜딩"],
+        color: "from-amber-500/20 to-orange-500/20"
+      }
+    ];
+
+    const STATS = [
+      { label: "누적 프로젝트", value: "500+" },
+      { label: "평균 매출 상승", value: "180%" },
+      { label: "고객 만족도", value: "98%" },
+      { label: "유지보수 연장률", value: "92%" }
+    ];
+
+    const Nav = ({ scrolled }) => {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <MotionNav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "py-4 glass" : "py-8 bg-transparent"}`}>
+          <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+                <Zap className="text-white w-6 h-6" />
+              </div>
+              <span className="text-2xl font-black tracking-tighter text-white">ADOPTER</span>
+            </div>
+            <div className="hidden md:flex items-center gap-12">
+              {["서비스", "포트폴리오", "FAQ"].map((item) => (
+                <a key={item} href={`#${item}`} className="text-sm font-semibold text-gray-400 hover:text-blue-500 transition-colors">{item}</a>
+              ))}
+              <button className="px-7 py-3 bg-blue-600 rounded-full text-sm font-bold shadow-lg shadow-blue-500/30 hover:scale-105 transition-transform">상담 신청하기</button>
+            </div>
+            <button className="md:hidden text-white" onClick={() => setIsOpen(!isOpen)}>{isOpen ? <X /> : <Menu />}</button>
+          </div>
+          <AnimatePresence>
+            {isOpen && (
+              <MotionDiv initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="md:hidden glass overflow-hidden">
+                <div className="px-6 py-10 flex flex-col gap-6 text-center">
+                  {["서비스", "포트폴리오", "FAQ"].map((item) => (
+                    <a key={item} href={`#${item}`} onClick={() => setIsOpen(false)} className="text-xl font-bold">{item}</a>
+                  ))}
+                  <button className="w-full py-5 bg-blue-600 rounded-2xl font-bold">상담 신청하기</button>
+                </div>
+              </MotionDiv>
+            )}
+          </AnimatePresence>
+        </MotionNav>
+      );
+    };
+
+    const Hero = () => (
+      <section className="relative min-h-screen flex items-center pt-32 pb-20 px-6 grid-pattern">
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-blue-600/20 ambient-glow rounded-full -z-10" />
+        <div className="max-w-7xl mx-auto w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="text-left">
+              <MotionDiv initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8">
+                <span className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" />
+                <span className="text-xs font-black tracking-[0.2em] text-gray-400 uppercase">The Digital Architect</span>
+              </MotionDiv>
+              <h1 className="text-6xl md:text-8xl font-black tracking-tight mb-8 leading-[1.05]">
+                사업의 본질,<br />
+                <span className="text-gradient">어답터가 건축합니다.</span>
+              </h1>
+              <p className="text-xl md:text-2xl text-gray-400 max-w-xl mb-12 leading-relaxed font-medium">
+                자영업자 사장님들을 위한 올인원 홍보 마케팅.<br />
+                단순한 광고가 아닌, 지속 가능한 매출 구조를 설계합니다.
+              </p>
+              <div className="flex flex-wrap gap-5">
+                <button className="px-10 py-5 bg-blue-600 rounded-2xl text-lg font-black shadow-2xl shadow-blue-500/40 hover:scale-105 transition-transform flex items-center gap-3">
+                  무료 진단 받기 <ArrowRight className="w-6 h-6" />
+                </button>
+                <button className="px-10 py-5 glass rounded-2xl text-lg font-bold hover:bg-white/10 transition-colors">포트폴리오</button>
+              </div>
+            </div>
+            <div className="relative hidden lg:block">
+              <div className="grid grid-cols-2 gap-6">
+                {STATS.map((stat, i) => (
+                  <div key={i} className="p-10 glass-card rounded-[2.5rem] animate-float" style={{ animationDelay: `${i * 0.5}s` }}>
+                    <div className="text-4xl font-black text-blue-500 mb-2">{stat.value}</div>
+                    <div className="text-sm font-bold text-gray-400 uppercase tracking-widest">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+
+    const Services = () => (
+      <section id="서비스" className="py-40 px-6 relative">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-24 gap-10">
+            <div className="max-w-2xl">
+              <h2 className="text-sm font-black tracking-[0.4em] text-blue-500 mb-6 uppercase">Our Blueprint</h2>
+              <h3 className="text-5xl md:text-7xl font-black tracking-tight leading-tight">사장님은 본업에만<br />집중하세요.</h3>
+            </div>
+            <p className="text-xl text-gray-400 max-w-sm leading-relaxed">기획, 디자인, 실행까지 마케팅의 모든 과정을 어답터가 정밀하게 관리합니다.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {SERVICES.map((s, i) => (
+              <MotionDiv key={s.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="p-12 rounded-[3rem] glass-card group relative overflow-hidden">
+                <div className={`absolute inset-0 bg-gradient-to-br ${s.color} opacity-0 group-hover:opacity-100 transition-opacity duration-700`} />
+                <div className="relative z-10">
+                  <div className="w-20 h-20 bg-white/5 rounded-3xl flex items-center justify-center mb-10 group-hover:scale-110 transition-transform duration-500">
+                    <s.icon className="w-10 h-10 text-blue-500" />
+                  </div>
+                  <h4 className="text-3xl font-black mb-6">{s.title}</h4>
+                  <p className="text-lg text-gray-400 mb-10 leading-relaxed">{s.desc}</p>
+                  <div className="flex flex-wrap gap-3">
+                    {s.tags.map(tag => (
+                      <span key={tag} className="px-4 py-2 bg-white/5 rounded-full text-xs font-bold text-blue-300 tracking-wider">#{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </MotionDiv>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+
+    const Contact = () => (
+      <section id="contact" className="py-40 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="glass rounded-[4rem] p-12 md:p-24 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-600/10 blur-[100px] rounded-full" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center relative z-10">
+              <div>
+                <h2 className="text-5xl md:text-7xl font-black tracking-tight mb-10 leading-tight">지금 바로<br />매출을 바꾸세요.</h2>
+                <p className="text-xl text-gray-400 mb-12 leading-relaxed">무료 마케팅 진단부터 시작하세요. 어답터가 사장님의 비즈니스에 가장 필요한 전략을 제안해 드립니다.</p>
+                <div className="space-y-6">
+                  <div className="flex items-center gap-5">
+                    <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center"><Mail className="text-blue-500" /></div>
+                    <span className="text-lg font-bold">contact@adopter.co.kr</span>
+                  </div>
+                  <div className="flex items-center gap-5">
+                    <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center"><Phone className="text-blue-500" /></div>
+                    <span className="text-lg font-bold">010-1234-5678</span>
+                  </div>
+                </div>
+              </div>
+              <div className="glass-card p-10 rounded-[3rem]">
+                <form className="space-y-6" onSubmit={e => e.preventDefault()}>
+                  <input type="text" placeholder="업체명 / 성함" className="w-full px-8 py-5 bg-white/5 rounded-2xl border-none focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
+                  <input type="tel" placeholder="연락처" className="w-full px-8 py-5 bg-white/5 rounded-2xl border-none focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
+                  <select className="w-full px-8 py-5 bg-white/5 rounded-2xl border-none focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none">
+                    <option>문의 유형 선택</option>
+                    <option>홈페이지 제작</option>
+                    <option>플레이스 마케팅</option>
+                    <option>SNS 관리대행</option>
+                    <option>올인원 마케팅</option>
+                  </select>
+                  <textarea rows="4" placeholder="고민 중이신 마케팅 문제를 적어주세요." className="w-full px-8 py-5 bg-white/5 rounded-2xl border-none focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none"></textarea>
+                  <button className="w-full py-6 bg-blue-600 rounded-2xl text-xl font-black shadow-xl shadow-blue-500/30 hover:scale-[1.02] transition-transform">무료 진단 신청하기</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+
+    const App = () => {
+      const [scrolled, setScrolled] = useState(false);
+      useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 50);
+        window.addEventListener("scroll", handleScroll);
+        return () => window.removeEventListener("scroll", handleScroll);
+      }, []);
+
+      return (
+        <div className="font-sans">
+          <Nav scrolled={scrolled} />
+          <Hero />
+          <Services />
+          <section id="포트폴리오" className="py-40 px-6">
+            <div className="max-w-7xl mx-auto text-center">
+              <h2 className="text-sm font-black tracking-[0.4em] text-blue-500 mb-6 uppercase">Masterpieces</h2>
+              <h3 className="text-5xl md:text-7xl font-black tracking-tight mb-24">어답터의 건축물들</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                {[1, 2, 3].map(i => (
+                  <MotionDiv key={i} whileHover={{ y: -10 }} className="group cursor-pointer">
+                    <div className="relative aspect-[4/5] rounded-[3rem] overflow-hidden mb-8">
+                      <img src={`https://picsum.photos/seed/adopter${i}/800/1000`} alt="Portfolio" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" referrerPolicy="no-referrer" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-10">
+                        <div className="text-left">
+                          <div className="text-blue-500 font-black mb-2">PROJECT 0{i}</div>
+                          <div className="text-2xl font-bold">브랜드 리모델링</div>
+                        </div>
+                      </div>
+                    </div>
+                  </MotionDiv>
+                ))}
+              </div>
+            </div>
+          </section>
+          <Contact />
+          <footer className="py-20 px-6 border-t border-white/5">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+              <div className="flex items-center gap-3">
+                <Zap className="text-blue-500 w-6 h-6" />
+                <span className="text-2xl font-black tracking-tighter">ADOPTER</span>
+              </div>
+              <div className="text-gray-400 text-sm font-medium">© 2024 어답터(ADOPTER). All rights reserved.</div>
+              <div className="flex gap-6">
+                <Instagram className="w-6 h-6 text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" />
+                <Linkedin className="w-6 h-6 text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" />
+              </div>
+            </div>
+          </footer>
+          <MotionButton whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} className="fixed bottom-10 right-10 w-20 h-20 bg-yellow-400 text-black rounded-[2rem] flex items-center justify-center shadow-2xl shadow-yellow-500/20 z-50 group">
+            <MessageSquare className="w-10 h-10" />
+            <div className="absolute right-24 bg-white text-black px-5 py-3 rounded-2xl text-sm font-black opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap shadow-xl">카톡 실시간 상담</div>
+          </MotionButton>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
